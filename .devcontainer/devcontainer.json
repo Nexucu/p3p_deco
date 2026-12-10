@@ -1,15 +1,15 @@
 {
   "name": "p3p-decomp",
   "image": "ghcr.io/pspdev/pspdev:latest",
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {
+      "version": "latest"
+    }
+  },
   "postCreateCommand": "bash .devcontainer/setup.sh",
   "customizations": {
     "vscode": {
       "extensions": ["ms-python.python"]
-    },
-  "features": {
-    "ghcr.io/devcontainers/features/sshd:1": {
-        "version": "latest"
     }
-   }
   }
 }
