@@ -1,0 +1,10 @@
+{
+  "name": "p3p-decomp",
+  "image": "ghcr.io/pspdev/pspdev:latest",
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  }
+}

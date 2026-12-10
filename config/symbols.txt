@@ -1,0 +1,7 @@
+# Una función por línea:  nombre  dirección  tamaño  archivo_fuente.c
+# - dirección: vaddr dentro del ELF (la que muestra `python3 tools/p3p.py info`), no la de PPSSPP.
+# - tamaño: en bytes, múltiplo de 4.
+# - archivo_fuente: opcional hasta que empieces a decompilarla.
+#
+# Ejemplo (valores inventados, bórralo):
+# sub_00001234  0x1234  0x40  src/example.c

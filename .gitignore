@@ -1,0 +1,10 @@
+# Archivos propios: nunca subir el juego ni sus assets
+baserom/
+build/
+*.o
+*.elf
+*.BIN
+*.bin
+*.iso
+*.cso
+__pycache__/

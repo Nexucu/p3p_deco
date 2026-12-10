@@ -1,0 +1,18 @@
+# Configuración del proyecto de decompilación de P3P.
+# Todo lo marcado como HIPÓTESIS hay que confirmarlo con el binario real.
+
+[rom]
+# EBOOT.BIN desencriptado (vuélcalo desde PPSSPP). No se sube al repo (.gitignore).
+eboot = "baserom/EBOOT.BIN"
+# SHA-1 del EBOOT. Ejecuta `python3 tools/p3p.py info` y pega aquí el valor.
+sha1 = ""
+# Lista de funciones: nombre, dirección (vaddr del ELF), tamaño, archivo fuente.
+symbols = "config/symbols.txt"
+
+[toolchain]
+# Prefijo del toolchain pspdev (psp-gcc, psp-objdump...).
+prefix = "psp-"
+# HIPÓTESIS: flags típicos de PSPSDK. Hay que afinarlos (ver docs/WORKFLOW.md, paso 1).
+cflags = "-O2 -G0"
+# Nombre de la arquitectura para objdump. Si falla, mira `psp-objdump -i`.
+objdump_arch = "mips:allegrex"
