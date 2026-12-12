@@ -15,11 +15,11 @@ Esqueleto para decompilar **Persona 3 Portable** (PSP) a C que, compilado con el
 | `include/` | Cabeceras compartidas |
 | `docs/WORKFLOW.md` | Cómo identificar el compilador y el bucle con IA |
 | `tests/` | Pruebas de la lógica de comparación |
-| `.devcontainer/` | Entorno Codespaces con el toolchain pspdev |
+| `.devcontainer/` | Entorno Codespaces (Ubuntu + Python); el toolchain pspdev va en su Docker aparte |
 
 ## Puesta en marcha (Codespaces)
 
-1. Sube este repo a GitHub y ábrelo en un Codespace (usa la imagen `ghcr.io/pspdev/pspdev`).
+1. Abre el repo en un Codespace (Ubuntu 24.04 con Python). El toolchain pspdev **no** viene incluido: ejecútalo por separado con la imagen `ghcr.io/pspdev/pspdev` y úsalo para `asm`, `check` y `status`.
 2. Vuelca el `EBOOT.BIN` **desencriptado** desde PPSSPP y cópialo a `baserom/EBOOT.BIN`.
 3. `python3 tools/p3p.py info` → copia el SHA-1 a `config.toml`.
 4. Sigue `docs/WORKFLOW.md`.

@@ -1,15 +1,17 @@
 {
   "name": "p3p-decomp",
-  "image": "ghcr.io/pspdev/pspdev:latest",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
-    "ghcr.io/devcontainers/features/sshd:1": {
-      "version": "latest"
-    }
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    },
+    "ghcr.io/devcontainers/features/git:1": {}
   },
   "postCreateCommand": "bash .devcontainer/setup.sh",
   "customizations": {
     "vscode": {
       "extensions": ["ms-python.python"]
     }
-  }
+  },
+  "remoteUser": "vscode"
 }
