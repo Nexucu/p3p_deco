@@ -8,3 +8,14 @@ build/
 *.iso
 *.cso
 __pycache__/
+downloads/ # Lo puse por codespace, pa no subir las descargas xd
+downloads/*
+*.prx
+*.tmx
+*.tm2
+*.pmsf
+*.dec
+*.cpk
+docs/callers.csv
+docs/imports.csv
+extracted_umd0/
