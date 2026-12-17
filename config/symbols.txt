@@ -1,21 +1,21 @@
 # Persona 3 Portable - Function symbols for decompilation
-# Format: name  vaddr  size  source_file.c
+# Format: name  vaddr  size  source_file.s
 # vaddr is the ELF virtual address (from p3p.py info)
 
 # Module entry point
-module_start  0x00000108  0x120  src/entry.c
+module_start  0x00000108  0x120  src/functions/module_start.s
 
 # Simple leaf functions (no calls, good for starting)
-sub_00010348  0x00010348  0x34  src/leaf.c
-sub_00015688  0x00015688  0x28  src/leaf.c
-sub_000160a0  0x000160a0  0x30  src/leaf.c
-sub_000182f0  0x000182f0  0x40  src/leaf.c
-sub_0001a714  0x0001a714  0x30  src/leaf.c
-sub_000271bc  0x000271bc  0x2c  src/leaf.c
-sub_00028e0c  0x00028e0c  0x30  src/leaf.c
-sub_0002e688  0x0002e688  0x30  src/leaf.c
+sub_00010348  0x00010348  0x34  src/functions/sub_00010348.s
+sub_00015688  0x00015688  0x28  src/functions/sub_00015688.s
+sub_000160a0  0x000160a0  0x30  src/functions/sub_000160a0.s
+sub_000182f0  0x000182f0  0x40  src/functions/sub_000182f0.s
+sub_0001a714  0x0001a714  0x30  src/functions/sub_0001a714.s
+sub_000271bc  0x000271bc  0x2c  src/functions/sub_000271bc.s
+sub_00028e0c  0x00028e0c  0x30  src/functions/sub_00028e0c.s
+sub_0002e688  0x0002e688  0x30  src/functions/sub_0002e688.s
 
 # Wrapper functions that call known SDK functions (good for verifying compiler flags)
-sub_00000518  0x00000518  0x20  src/wrappers.c  # calls sceKernelExitGame (0x05572a5f)
-sub_000010d4  0x000010d4  0x18  src/wrappers.c
-sub_000010f0  0x000010f0  0x18  src/wrappers.c
+sub_00000518  0x00000518  0x20  src/functions/wrappers.s  # calls sceKernelExitGame (0x05572a5f)
+sub_000010d4  0x000010d4  0x18  src/functions/wrappers.s
+sub_000010f0  0x000010f0  0x18  src/functions/wrappers.s
