@@ -11,6 +11,7 @@ Las direcciones son las del propio ELF (p_vaddr), no las de ejecución en PPSSPP
 """
 import argparse
 import hashlib
+import re
 import shlex
 import struct
 import subprocess
@@ -154,6 +155,51 @@ def extract_function(obj_path, name):
     return data, relocs
 
 
+# --------------------------------------------------------------- anti-trampa
+# Una decompilación solo cuenta si es C compilado. Copiar el desensamblado a un
+# .s (o meterlo en un asm() de un .c) "coincide" siempre, pero no decompila nada.
+REJECTED = "rechazado"
+_ASM_KEYWORD = re.compile(r"\b(__asm__|__asm|asm)\b")
+_ASM_INCLUDE = re.compile(r'#\s*include\s*[<"][^>"]*\.(?:s|S|inc|bin|asm)[>"]')
+
+
+_COMMENT_OR_STRING = re.compile(
+    r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
+
+
+def _strip_comments_and_strings(text, keep_strings=False):
+    """Quita comentarios (y, si no se pide lo contrario, cadenas) para evitar falsos positivos."""
+    def repl(m):
+        s = m.group(0)
+        if keep_strings and s[0] in "\"'":
+            return s
+        return "\n" * s.count("\n") + " "
+    return _COMMENT_OR_STRING.sub(repl, text)
+
+
+def source_violations(path):
+    """Devuelve la lista de motivos por los que `path` no cuenta como C decompilado."""
+    path = Path(path)
+    problems = []
+    if path.suffix != ".c":
+        problems.append(f"{path.name}: solo se aceptan archivos .c (no {path.suffix or 'sin extensión'})")
+        return problems
+    if not path.exists():
+        return [f"No existe {path}"]
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    clean = _strip_comments_and_strings(raw)
+    with_strings = _strip_comments_and_strings(raw, keep_strings=True)
+    m = _ASM_KEYWORD.search(clean)
+    if m:
+        line = clean.count("\n", 0, m.start()) + 1
+        problems.append(f"{path.name}:{line}: ensamblador en línea ('{m.group(1)}')")
+    m = _ASM_INCLUDE.search(with_strings)
+    if m:
+        line = with_strings.count("\n", 0, m.start()) + 1
+        problems.append(f"{path.name}:{line}: #include de un archivo de ensamblador o binario")
+    return problems
+
+
 def compile_source(cfg, src):
     tc = cfg["toolchain"]
     out_dir = ROOT / "build"
@@ -173,6 +219,9 @@ def compile_source(cfg, src):
 def check_symbol(cfg, data, segs, sym):
     if not sym["src"]:
         return None, ["sin archivo fuente asignado"]
+    problems = source_violations(ROOT / sym["src"])
+    if problems:
+        return REJECTED, ["no cuenta como decompilación:"] + ["  " + p for p in problems]
     obj = compile_source(cfg, sym["src"])
     mine, relocs = extract_function(obj, sym["name"])
     orig = read_original(data, segs, sym["addr"], sym["size"])
@@ -239,30 +288,37 @@ def cmd_check(cfg, args):
     syms = parse_symbols(ROOT / cfg["rom"]["symbols"])
     sym = find_symbol(syms, args.name)
     ok, lines = check_symbol(cfg, data, segs, sym)
-    print(f"{sym['name']}: {'COINCIDE' if ok else 'DIFERENCIAS'}")
+    label = "COINCIDE" if ok is True else ("RECHAZADO" if ok == REJECTED else "DIFERENCIAS")
+    print(f"{sym['name']}: {label}")
     for ln in lines:
         print(ln)
-    return 0 if ok else 1
+    return 0 if ok is True else 1
 
 
 def cmd_status(cfg, _args):
     data = load_eboot(ROOT / cfg["rom"]["eboot"])
     segs = read_segments(data)
     syms = parse_symbols(ROOT / cfg["rom"]["symbols"])
-    done = total = 0
+    done = total = rejected = 0
     for sym in syms:
         total += 1
         if not sym["src"]:
             print(f"  --      {sym['name']}")
             continue
         try:
-            ok, _ = check_symbol(cfg, data, segs, sym)
+            ok, lines = check_symbol(cfg, data, segs, sym)
         except SystemExit as e:
             print(f"  ERROR   {sym['name']}: {str(e).splitlines()[0]}")
             continue
-        done += bool(ok)
-        print(f"  {'OK   ' if ok else 'DIFF '}   {sym['name']}")
-    print(f"\n{done}/{total} funciones coinciden")
+        if ok == REJECTED:
+            rejected += 1
+            print(f"  RECHAZ  {sym['name']}: {lines[1].strip() if len(lines) > 1 else ''}")
+            continue
+        done += ok is True
+        print(f"  {'OK   ' if ok is True else 'DIFF '}   {sym['name']}")
+    print(f"\n{done}/{total} funciones coinciden (C compilado)")
+    if rejected:
+        print(f"{rejected} rechazadas por no ser C puro (ensamblador); no cuentan")
     return 0
 
 
